@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Locjah — Painel do Lojista</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f0f2f8;color:#1a1a2e}
+:root{--b:rgb(0,10,117);--bh:rgb(0,15,150);--bl:rgba(0,10,117,.08);--bm:rgba(0,10,117,.15);--g1:#f1f5f9;--g2:#e2e8f0;--g5:#64748b;--g7:#334155}
+
+/* ── Sidebar ── */
+.sb{position:fixed;left:0;top:0;bottom:0;width:220px;background:var(--b);display:flex;flex-direction:column;z-index:100;box-shadow:4px 0 20px rgba(0,0,0,.12);transition:transform .25s}
+.sl{padding:20px;border-bottom:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:10px}
+.li{width:36px;height:36px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--b)}
+.sn{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:3px}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;cursor:pointer;color:rgba(255,255,255,.65);font-size:13px;font-weight:500;border:none;background:none;width:100%;text-align:left;font-family:inherit}
+.ni:hover{color:#fff;background:rgba(255,255,255,.1)}
+.ni.on{color:#fff;background:rgba(255,255,255,.18);font-weight:600}
+.su{padding:14px 18px;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:9px}
+.ua{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;flex-shrink:0}
+
+/* ── Overlay (mobile) ── */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99}
+.ov.on{display:block}
+
+/* ── Main layout ── */
+.mn{margin-left:220px;min-height:100vh}
+.tb{background:#fff;padding:0 24px;min-height:60px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--g2);position:sticky;top:0;z-index:50;box-shadow:0 1px 4px rgba(0,0,0,.04);flex-wrap:wrap;gap:8px}
+.tt{font-size:17px;font-weight:700;color:var(--b)}
+.gh{background:none;color:var(--g5);padding:6px 9px;border-radius:7px;border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:500}
+.gh:hover{color:var(--b);background:var(--bl)}
+.hb{display:none;background:none;border:none;cursor:pointer;width:36px;height:36px;border-radius:8px;align-items:center;justify-content:center;color:var(--b);font-size:20px}
+.hb:hover{background:var(--bl)}
+.ct{padding:24px 28px}
+
+/* ── KPI cards ── */
+.kg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kc{background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.kl{font-size:11px;font-weight:600;color:var(--g5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.kv{font-size:30px;font-weight:800;color:var(--b);line-height:1}
+.ks{font-size:11px;color:var(--g5);margin-top:4px}
+
+/* ── Alert banner ── */
+.ab{background:linear-gradient(135deg,#fff5f5,#fef2f2);border:1.5px solid #fecaca;border-radius:12px;padding:13px 16px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* ── Search / filter ── */
+.sr{display:flex;gap:9px;margin-bottom:14px;flex-wrap:wrap}
+.si{flex:1;min-width:160px;padding:9px 13px;border:1.5px solid var(--g2);border-radius:9px;font-size:14px;font-family:inherit;outline:none}
+.si:focus{border-color:var(--b)}
+.fb{padding:8px 12px;border:1.5px solid var(--g2);background:#fff;border-radius:9px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;color:var(--g7)}
+.fb:hover,.fb.on{border-color:var(--b);color:var(--b);background:var(--bl)}
+
+/* ── Table ── */
+.tc{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:560px}
+thead th{background:#f8fafc;padding:11px 14px;text-align:left;font-size:10px;font-weight:700;color:var(--g5);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--g2)}
+tbody tr{border-bottom:1px solid var(--g1);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--bl)}
+td{padding:13px 14px;font-size:13px;color:var(--g7);vertical-align:middle}
+.ec{display:flex;align-items:center;gap:11px}
+.et{width:40px;height:40px;background:var(--bl);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.bd{display:inline-flex;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.gn{background:#dcfce7;color:#16a34a}
+.or{background:#fff7ed;color:#ea580c}
+.rd{background:#fef2f2;color:#dc2626}
+.qb{display:flex;align-items:center;justify-content:center;width:34px;height:26px;border-radius:6px;font-size:13px;font-weight:700;margin:auto}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:inherit}
+.bp{background:var(--b);color:#fff}
+.bp:hover{background:var(--bh)}
+.bs{background:#fff;color:var(--b);border:1.5px solid var(--b)}
+.bs:hover{background:var(--bl)}
+.bw{background:#25d366;color:#fff;padding:7px 12px;font-size:11px;border-radius:7px;border:none;cursor:pointer;font-family:inherit;font-weight:600}
+.sm{padding:5px 11px!important;font-size:12px!important;border-radius:7px!important}
+
+/* ── Wizard ── */
+.wz{display:flex;align-items:center;background:#fff;border-radius:14px;padding:18px 24px;margin-bottom:22px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.ws{display:flex;align-items:center;gap:9px;flex:1}
+.wsc{width:34px;height:34px;border-radius:50%;border:2px solid var(--g2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--g5);flex-shrink:0}
+.ws.on .wsc{background:var(--b);border-color:var(--b);color:#fff}
+.ws.dn .wsc{background:#10b981;border-color:#10b981;color:#fff}
+.wl{flex:1;height:2px;background:var(--g2);margin:0 6px}
+.wl.dn{background:#10b981}
+.wsn{font-size:12px;font-weight:700;color:var(--g7)}
+.ws.on .wsn{color:var(--b)}
+.ws.dn .wsn{color:#10b981}
+.wsa{font-size:11px;color:var(--g5)}
+
+/* ── Forms ── */
+.fc{background:#fff;border-radius:14px;padding:22px;box-shadow:0 1px 6px rgba(0,0,0,.06);margin-bottom:14px}
+.ftit{font-size:14px;font-weight:700;color:var(--b);margin-bottom:16px;padding-bottom:11px;border-bottom:1px solid var(--g1)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.ff{grid-column:1/-1}
+.fgrp{display:flex;flex-direction:column;gap:5px}
+.fl{font-size:11px;font-weight:600;color:var(--g7);letter-spacing:.3px}
+.fi,.fsel,.fta{padding:9px 12px;border:1.5px solid var(--g2);border-radius:9px;font-size:13px;font-family:inherit;outline:none;color:#1a1a2e;width:100%}
+.fi:focus,.fsel:focus,.fta:focus{border-color:var(--b);box-shadow:0 0 0 3px rgba(0,10,117,.06)}
+.fta{resize:vertical;min-height:70px}
+
+/* ── 2-col grid (p2 / p3) ── */
+.g2c{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+
+/* ── Equipment search dropdown ── */
+.ew{position:relative}
+.edd{position:absolute;top:calc(100% + 3px);left:0;right:0;background:#fff;border:1.5px solid var(--g2);border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:50;display:none}
+.eopt{display:flex;align-items:center;gap:9px;padding:11px 13px;cursor:pointer}
+.eopt:hover{background:var(--bl)}
+.eopt+.eopt{border-top:1px solid var(--g1)}
+
+/* ── Cart ── */
+.ci{display:flex;align-items:center;padding:11px 0;gap:11px}
+.ci+.ci{border-top:1px solid var(--g1)}
+.qctl{display:flex;align-items:center;gap:5px}
+.qbt{width:28px;height:28px;border-radius:6px;background:var(--g1);border:none;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--g7)}
+.qbt:hover{background:var(--bl);color:var(--b)}
+.qn{width:28px;text-align:center;font-size:14px;font-weight:700}
+
+/* ── Period type selector ── */
+.pt-sel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.pt{padding:11px 6px;border-radius:10px;border:1.5px solid var(--g2);background:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--g7);text-align:center;transition:all .15s;line-height:1.3}
+.pt:hover{border-color:var(--b);color:var(--b);background:var(--bl)}
+.pt.on{background:var(--b);border-color:var(--b);color:#fff}
+.pt .pt-ico{font-size:16px;display:block;margin-bottom:3px}
+.pqc{display:flex;align-items:center;justify-content:center;gap:20px;padding:14px 0 8px}
+.pqbig{width:40px;height:40px;border-radius:9px;background:var(--g1);border:none;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--g7);font-family:inherit}
+.pqbig:hover{background:var(--bl);color:var(--b)}
+
+/* ── Review summary ── */
+.scd{background:var(--bl);border:1px solid var(--bm);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.sr2{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13px;color:var(--g7)}
+.sr2+.sr2{border-top:1px solid var(--bm)}
+.stot{display:flex;justify-content:space-between;align-items:center;padding-top:11px;margin-top:4px;border-top:2px solid var(--bm);font-size:17px;font-weight:800;color:var(--b)}
+.pb2{display:flex;align-items:center;gap:9px;padding:12px 14px;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:9px;font-size:12px;color:#92400e}
+
+/* ── Modals ── */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px);padding:16px}
+.mo.on{display:flex}
+.md{background:#fff;border-radius:18px;padding:28px;max-width:400px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+
+/* ── Screen toggle ── */
+.scr{display:none}
+.scr.on{display:block}
+
+/* ── Pagination ── */
+.pg{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--g1);flex-wrap:wrap;gap:8px}
+.pb{width:30px;height:30px;border-radius:6px;border:1px solid var(--g2);background:none;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--g7);font-family:inherit}
+.pb.on{background:var(--b);border-color:var(--b);color:#fff}
+
+/* ── Dashboard ── */
+:root{--c-loc:#d97706;--c-dis:#0f9f6e;--c-man:#64748b;--c-dev:#1e4fd8}
+.kn{cursor:pointer;text-align:left;border:none;font-family:inherit;width:100%}
+.kn:hover{box-shadow:0 4px 14px rgba(0,10,117,.14)}
+button:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:2px solid var(--c-dev);outline-offset:2px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.kp h3{font-size:14px;color:var(--b);display:flex;align-items:center;gap:8px}
+.kp2{display:grid;grid-template-columns:1fr 1fr;margin-top:14px}
+.kp2>div+div{border-left:1px solid var(--g2);padding-left:20px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex-shrink:0}
+.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--g7);margin-bottom:8px}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.cd{background:#fff;border-radius:14px;padding:20px;box-shadow:0 1px 6px rgba(0,0,0,.06);margin-bottom:14px;min-width:0}
+.cd h3{font-size:14px;color:var(--b);margin-bottom:3px}
+.cd .sub{font-size:12px;color:var(--g5);margin-bottom:14px}
+.cgrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px}
+.cgrid.eq{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.seg{display:flex;gap:2px;height:28px}
+.seg div{border-radius:4px;font-size:12px;font-weight:700;display:flex;align-items:center;padding-left:8px;min-width:4px}
+.frow{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap;font-size:12px;color:var(--g5)}
+.hbr{display:grid;grid-template-columns:120px 1fr 44px;gap:10px;align-items:center;font-size:12px;color:var(--g7);min-height:30px}
+.hbr i{display:block;height:16px;border-radius:0 4px 4px 0}
+.hbr b{text-align:right;color:#1a1a2e}
+.cd svg{display:block;width:100%;overflow:visible}
+.cd svg text{font-family:inherit;font-size:11px;fill:#64748b}
+.cd svg text.v{fill:#1a1a2e;font-weight:700}
+.hit{fill:transparent;outline:none}.hit:hover,.hit:focus{fill:rgba(0,10,117,.06)}
+.tip{position:fixed;z-index:300;background:#1a1a2e;color:#fff;border-radius:8px;padding:8px 11px;font-size:12px;line-height:1.6;pointer-events:none;display:none;white-space:pre;max-width:260px}
+details.tv{margin-top:12px;font-size:12px;color:var(--g5)}
+details.tv summary{cursor:pointer}
+details.tv table{min-width:0;margin-top:8px}details.tv td,details.tv th{padding:6px 10px!important}
+.li2{display:flex;align-items:center;gap:11px;padding:10px 0;font-size:13px}
+.li2+.li2{border-top:1px solid var(--g1)}
+.li2 .dt{width:54px;text-align:center;background:var(--bl);border-radius:8px;padding:6px 2px;font-size:11px;font-weight:700;color:var(--b);flex-shrink:0}
+.li2 small{display:block;color:var(--g5);font-size:11px;margin-top:2px}
+.warn{background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:13px 16px;margin-bottom:18px;font-size:12px;color:#92400e;line-height:1.6}
+.ht td,.ht th{padding:6px 4px!important;text-align:center;font-size:11px;font-variant-numeric:tabular-nums}
+.ht td:first-child,.ht th:first-child{text-align:left;padding-left:14px!important;white-space:nowrap;position:sticky;left:0;background:#fff}
+.ht td span{display:block;border-radius:5px;padding:6px 2px;font-weight:600}
+@media(max-width:900px){.cgrid,.cgrid.eq{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:768px){.kp{grid-template-columns:1fr}}
+
+/* ── Print ── */
+@media print{.sb,.tb,.np{display:none!important}.mn{margin:0!important}#se,#sdash,#sage,#scli,#srec{display:none!important}#sp,.scr{display:block!important}.wz{box-shadow:none}#p1,#p2{display:none!important}#p3{display:block!important}.fc{box-shadow:none;border:1px solid #ddd}}
+
+/* ── Mobile responsive ── */
+@media(max-width:768px){
+  .sb{transform:translateX(-220px);z-index:200}
+  .sb.open{transform:translateX(0)}
+  .mn{margin-left:0}
+  .hb{display:flex}
+  .tb{padding:10px 14px;min-height:56px}
+  .tt{font-size:15px}
+  .ct{padding:14px 16px}
+  .kg{grid-template-columns:repeat(2,1fr);gap:10px}
+  .kc{padding:14px 16px}
+  .kv{font-size:24px}
+  .ks{font-size:10px}
+  .ab{flex-direction:column;align-items:flex-start}
+  .sr{flex-wrap:wrap}
+  .si{min-width:100%;flex:none}
+  .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  td,thead th{padding:9px 10px;font-size:12px}
+  .et{width:32px;height:32px;font-size:14px;flex-shrink:0}
+  .g2c{grid-template-columns:1fr}
+  .fg{grid-template-columns:1fr}
+  .ff{grid-column:auto}
+  .wz{padding:12px 14px;gap:4px}
+  .wsa{display:none}
+  .wsn{font-size:10px}
+  .wsc{width:28px;height:28px;font-size:11px}
+  .wl{margin:0 4px}
+  .pt-sel{grid-template-columns:repeat(2,1fr)}
+  .btn{font-size:13px}
+  .fc{padding:16px}
+  .pg{justify-content:center}
+}
+@media(max-width:480px){
+  .kg{grid-template-columns:repeat(2,1fr);gap:8px}
+  .kv{font-size:20px}
+  .wz{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Mobile overlay -->
+<div class="ov" id="ov" onclick="closeSB()"></div>
+
+<aside class="sb" id="sb">
+  <div class="sl"><div class="li">Lo</div><span style="color:#fff;font-size:17px;font-weight:700">Locjah</span></div>
+  <nav class="sn">
+    <button class="ni on" id="ni-dash" onclick="ss('dash')">📊 Visão Geral</button>
+    <button class="ni" id="ni-age" onclick="ss('age')">📅 Agenda</button>
+    <button class="ni" id="ni-e" onclick="ss('e')">📦 Estoque</button>
+    <button class="ni" id="ni-p" onclick="ss('p')">📋 Novo Pedido</button>
+    <button class="ni" id="ni-cli" onclick="ss('cli')">👥 Clientes e Crédito</button>
+    <button class="ni" id="ni-rec" onclick="ss('rec')">💰 Recebíveis</button>
+  </nav>
+  <div class="su"><div class="ua">JM</div><div><div style="color:#fff;font-size:12px;font-weight:600">João Mendes</div><div style="color:rgba(255,255,255,.5);font-size:10px">Locadora do João</div></div></div>
+</aside>
+
+<main class="mn">
+
+<!-- ═══ VISÃO GERAL ═══ -->
+<div id="sdash" class="scr on">
+  <div class="tb"><div style="display:flex;align-items:center;gap:10px"><button class="hb" aria-label="Abrir menu" onclick="toggleSB()">☰</button><div class="tt">📊 Visão Geral</div></div>
+    <div style="display:flex;gap:12px;align-items:center"><span style="font-size:11px;color:var(--g5)">Dados fictícios · protótipo</span><button class="btn bp sm" onclick="ss('p')">+ Novo Pedido</button></div></div>
+  <div class="ct">
+    <div class="kg" id="dk"></div>
+    <div class="kp" id="dp"></div>
+    <div id="dw"></div>
+    <div class="cd"><h3>Situação do estoque agora</h3><div class="sub">Onde está cada unidade</div><div id="cseg"></div></div>
+    <div class="frow"><span>Período:</span><button class="fb rg" data-n="7" onclick="setN(7)">Próximos 7 dias</button><button class="fb rg" data-n="15" onclick="setN(15)">Próximos 15 dias</button><span class="rgl"></span></div>
+    <div class="cgrid">
+      <div class="cd"><h3>Devoluções e locações por dia</h3><div class="sub">Unidades que entram e saem</div><div id="cbar"></div></div>
+      <div class="cd"><h3>Disponibilidade prevista</h3><div class="sub">Unidades livres no fim de cada dia, sem contar as atrasadas</div><div id="clin"></div></div>
+    </div>
+    <div class="cgrid eq">
+      <div class="cd"><h3>Próximas devoluções</h3><div class="sub">Ordenadas por data</div><div id="ldev"></div></div>
+      <div class="cd"><h3>Próximas locações</h3><div class="sub">Reservas a separar e entregar</div><div id="lloc"></div></div>
+    </div>
+    <div class="cd"><h3>Ocupação por categoria agora</h3><div class="sub">% das unidades que está locado (não muda com o período)</div><div id="cocc"></div></div>
+  </div>
+</div>
+
+<!-- ═══ AGENDA ═══ -->
+<div id="sage" class="scr">
+  <div class="tb"><div style="display:flex;align-items:center;gap:10px"><button class="hb" aria-label="Abrir menu" onclick="toggleSB()">☰</button><div class="tt">📅 Agenda</div></div><button class="btn bp sm" onclick="ss('p')">+ Novo Pedido</button></div>
+  <div class="ct">
+    <div class="frow"><span>Período:</span><button class="fb rg" data-n="7" onclick="setN(7)">Próximos 7 dias</button><button class="fb rg" data-n="15" onclick="setN(15)">Próximos 15 dias</button><span class="rgl"></span></div>
+    <div class="tc" style="margin-bottom:18px"><div style="padding:18px 18px 10px"><b style="font-size:14px;color:var(--b)">Disponibilidade por equipamento</b><div style="font-size:12px;color:var(--g5);margin-top:3px">Unidades livres no fim do dia. ⚠ indica mais reservas do que unidades.</div></div><div class="tscroll"><table class="ht" id="heat"></table></div></div>
+    <div class="frow"><span>Mostrar:</span><button class="fb ag on" data-t="all" onclick="setAg('all')">Tudo</button><button class="fb ag" data-t="dev" onclick="setAg('dev')">Devoluções</button><button class="fb ag" data-t="loc" onclick="setAg('loc')">Locações</button><button class="fb ag" data-t="late" onclick="setAg('late')">Atrasadas</button></div>
+    <div class="tc"><div class="tscroll"><table><thead><tr><th>Data</th><th>Movimento</th><th>Equipamento</th><th>Cliente</th><th>Pedido</th></tr></thead><tbody id="agb"></tbody></table></div></div>
+  </div>
+</div>
+
+<!-- ═══ CLIENTES ═══ -->
+<div id="scli" class="scr">
+  <div class="tb"><div style="display:flex;align-items:center;gap:10px"><button class="hb" aria-label="Abrir menu" onclick="toggleSB()">☰</button><div class="tt">👥 Clientes e Crédito</div></div></div>
+  <div class="ct"><div class="kg" id="ck"></div>
+    <div class="sr"><input class="si" placeholder="🔍  Buscar cliente..." oninput="filtCli(this.value)"></div>
+    <div class="tc"><div class="tscroll"><table><thead><tr><th>Cliente</th><th>Contratos</th><th>Limite</th><th>Em aberto</th><th>Uso do limite</th><th>Crédito</th></tr></thead><tbody id="clb"></tbody></table></div></div>
+  </div>
+</div>
+
+<!-- ═══ RECEBÍVEIS ═══ -->
+<div id="srec" class="scr">
+  <div class="tb"><div style="display:flex;align-items:center;gap:10px"><button class="hb" aria-label="Abrir menu" onclick="toggleSB()">☰</button><div class="tt">💰 Recebíveis</div></div></div>
+  <div class="ct"><div class="kg" id="rk"></div>
+    <div class="cd"><h3>Em aberto por faixa de vencimento</h3><div class="sub">Azul: a vencer · Vermelho: vencido</div><div id="cage"></div></div>
+    <div class="tc"><div class="tscroll"><table><thead><tr><th>Cliente</th><th>Pedido</th><th>Vencimento</th><th>Valor</th><th>Situação</th></tr></thead><tbody id="rcb"></tbody></table></div></div>
+  </div>
+</div>
+
+<!-- ═══ ESTOQUE ═══ -->
+<div id="se" class="scr">
+  <div class="tb">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="hb" onclick="toggleSB()">☰</button>
+      <div class="tt">📦 Gestão de Estoque</div>
+    </div>
+    <div style="display:flex;gap:9px" class="np">
+      <button class="btn bs sm" onclick="exportCSV()">⬇ Exportar CSV</button>
+      <button class="btn bp sm" onclick="ss('p')">+ Novo Pedido</button>
+    </div>
+  </div>
+  <div class="ct">
+    <div class="ab" id="eal">
+      <div style="display:flex;align-items:center;gap:11px"><span style="font-size:20px">🔔</span><div><div style="font-size:13px;font-weight:700;color:#991b1b" id="eat"></div><div style="font-size:11px;color:#b91c1c;margin-top:2px" id="eas"></div></div></div>
+      <button class="bw" onclick="om('notif')">📱 Notificar funcionário</button>
+    </div>
+    <div class="kg" id="ekg"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:6px"><span style="font-size:14px;font-weight:700;color:var(--b)">Todos os equipamentos</span><span style="font-size:11px;color:var(--g5)">Atualizado há 2 min</span></div>
+    <div class="sr">
+      <input type="text" class="si" placeholder="🔍  Buscar equipamento..." oninput="fT(this.value)">
+      <button class="fb on" onclick="fS(this,'')">Todos</button>
+      <button class="fb" onclick="fS(this,'Disponível')">Disponíveis</button>
+      <button class="fb" onclick="fS(this,'Alugado')">Alugados</button>
+      <button class="fb" onclick="fS(this,'dev')">Dev. Hoje 🔴</button>
+    </div>
+    <div class="tc">
+      <div class="tscroll">
+      <table><thead><tr><th style="width:35%">Equipamento</th><th style="text-align:center">Total</th><th style="text-align:center">Estoque</th><th style="text-align:center">Alugados</th><th style="text-align:center">Manut.</th><th style="text-align:center">Dev. Hoje</th><th style="text-align:center">Status</th><th class="np"></th></tr></thead>
+      <tbody id="eqb"></tbody></table>
+      </div>
+      <div class="pg np"><span style="font-size:12px;color:var(--g5)" id="epg"></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TELA 2: NOVO PEDIDO ═══ -->
+<div id="sp" class="scr">
+  <div class="tb np">
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="hb" onclick="toggleSB()">☰</button>
+      <button class="gh" onclick="ss('e')">← Voltar</button>
+      <span class="tt">📋 Novo Pedido Manual</span>
+    </div>
+    <span style="font-size:12px;color:var(--g5)">Pagamento externo à plataforma</span>
+  </div>
+  <div class="ct">
+    <div class="wz np">
+      <div class="ws on" id="st1"><div class="wsc">1</div><div><div class="wsn">Cliente</div><div class="wsa">Dados básicos</div></div></div>
+      <div class="wl" id="ln1"></div>
+      <div class="ws" id="st2"><div class="wsc">2</div><div><div class="wsn">Equipamentos</div><div class="wsa">O que será alugado</div></div></div>
+      <div class="wl" id="ln2"></div>
+      <div class="ws" id="st3"><div class="wsc">3</div><div><div class="wsn">Confirmar</div><div class="wsa">Resumo</div></div></div>
+    </div>
+
+    <!-- Passo 1: Dados do cliente -->
+    <div id="p1">
+      <div class="fc">
+        <div class="ftit">👤 Dados do Cliente</div>
+        <div class="fg">
+          <div class="fgrp ff"><label class="fl">Nome completo *</label><input type="text" class="fi" id="cn" placeholder="Ex: Carlos Eduardo da Silva"></div>
+          <div class="fgrp"><label class="fl">WhatsApp *</label><input type="text" class="fi" id="cp" placeholder="(11) 99999-9999"></div>
+          <div class="fgrp"><label class="fl">Nome da empresa (opcional)</label><input type="text" class="fi" placeholder="Ex: Construtora ABC Ltda"></div>
+          <div class="fgrp"><label class="fl">CPF / CNPJ</label><input type="text" class="fi" placeholder="000.000.000-00"></div>
+          <div class="fgrp"><label class="fl">E-mail (opcional)</label><input type="text" class="fi" id="ce" placeholder="cliente@email.com"></div>
+          <div class="fgrp"><label class="fl">Endereço (opcional)</label><input type="text" class="fi" placeholder="Rua, número, bairro, cidade"></div>
+          <div class="fgrp ff"><label class="fl">Observações (opcional)</label><textarea class="fta" placeholder="Ex: Obras no terceiro andar..."></textarea></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end"><button class="btn bp" onclick="gs(2)">Próximo: Equipamentos →</button></div>
+    </div>
+
+    <!-- Passo 2: Equipamentos -->
+    <div id="p2" style="display:none">
+      <div class="g2c">
+        <div>
+          <!-- Busca de equipamentos -->
+          <div class="fc">
+            <div class="ftit">🔍 Buscar Equipamentos</div>
+            <div class="ew">
+              <input type="text" class="fi" placeholder="🔍  Buscar por nome..." onfocus="document.getElementById('edd').style.display='block'">
+              <div class="edd" id="edd" style="max-height:320px;overflow:auto"></div>
+            </div>
+          </div>
+
+          <!-- Período de aluguel -->
+          <div class="fc">
+            <div class="ftit">📅 Período de Aluguel</div>
+            <div class="pt-sel">
+              <button class="pt on" id="pt-dia" onclick="setPT(this,'dia')"><span class="pt-ico">📆</span>Diária</button>
+              <button class="pt" id="pt-mes" onclick="setPT(this,'mes')"><span class="pt-ico">🗓️</span>Mensal</button>
+              <button class="pt" id="pt-sem" onclick="setPT(this,'sem')"><span class="pt-ico">📋</span>Semestral</button>
+              <button class="pt" id="pt-ano" onclick="setPT(this,'ano')"><span class="pt-ico">📅</span>Anual</button>
+            </div>
+            <div class="pqc">
+              <button class="pqbig" onclick="pq(-1)">−</button>
+              <div style="text-align:center;min-width:60px">
+                <div style="font-size:36px;font-weight:800;color:var(--b);line-height:1" id="pqn">1</div>
+                <div style="font-size:11px;color:var(--g5);margin-top:4px" id="ptlbl">Diária</div>
+              </div>
+              <button class="pqbig" onclick="pq(1)">+</button>
+            </div>
+            <div class="fgrp" style="margin-top:8px">
+              <label class="fl">Data de retirada *</label>
+              <input type="date" class="fi" id="ds" value="2026-11-30" onchange="ct()">
+            </div>
+            <div style="margin-top:9px;padding:10px 13px;background:#f0f4ff;border-radius:9px;font-size:12px;color:var(--b);font-weight:600;display:flex;justify-content:space-between">
+              <span id="dlbl">1 Diária</span>
+              <span id="dend" style="font-weight:400;color:var(--g5)">devolução 01 Dez</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carrinho -->
+        <div class="fc">
+          <div class="ftit">🛒 Selecionados</div>
+          <div id="cart"></div>
+          <div id="cemp" style="text-align:center;padding:28px 24px;color:#94a3b8">
+            <div style="font-size:32px;margin-bottom:8px">📦</div>
+            <div style="font-size:12px">Nenhum equipamento adicionado</div>
+          </div>
+          <div id="ctot" style="display:none;margin-top:12px;padding-top:11px;border-top:1px solid var(--g1)">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--g5);margin-bottom:4px"><span>Subtotal</span><span id="csub">R$ 0</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;color:var(--b)"><span>Total</span><span id="ctv">R$ 0</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:4px" class="np">
+        <button class="btn bs" onclick="gs(1)">← Voltar</button>
+        <button class="btn bp" onclick="gs(3)">Próximo: Confirmar →</button>
+      </div>
+    </div>
+
+    <!-- Passo 3: Confirmar -->
+    <div id="p3" style="display:none">
+      <div class="g2c">
+        <div>
+          <div class="fc">
+            <div class="ftit">👤 Cliente</div>
+            <div style="display:flex;align-items:center;gap:13px">
+              <div style="width:44px;height:44px;background:var(--bl);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--b);flex-shrink:0" id="rav">CS</div>
+              <div><div style="font-size:14px;font-weight:700" id="rn">Carlos Eduardo</div><div style="font-size:12px;color:var(--g5);margin-top:2px" id="rp">📱 —</div></div>
+            </div>
+          </div>
+          <div class="fc"><div class="ftit">📦 Equipamentos</div><div id="rsum"></div></div>
+        </div>
+        <div>
+          <div class="fc">
+            <div class="ftit">📅 Período</div>
+            <div style="text-align:center;padding:16px 0 10px">
+              <div style="display:inline-flex;align-items:center;background:var(--bl);border:1.5px solid var(--bm);padding:10px 24px;border-radius:24px;margin-bottom:8px">
+                <span style="font-size:20px;font-weight:800;color:var(--b)" id="rperiod">1 Diária</span>
+              </div>
+              <div style="font-size:12px;color:var(--g5)" id="rstart">a partir de 30 Nov</div>
+            </div>
+          </div>
+          <div class="fc">
+            <div class="ftit">💰 Total</div>
+            <div class="scd"><div id="rlin"></div><div class="stot"><span>Total</span><span id="rtot">R$ 0</span></div></div>
+            <div class="pb2"><span style="font-size:17px">💳</span><div><div style="font-weight:600;font-size:12px">Pagamento externo</div><div style="font-size:11px;margin-top:1px">Acordo direto (PIX, dinheiro, etc.)</div></div></div>
+          </div>
+          <div class="fc">
+            <div class="ftit" style="margin-bottom:10px">📝 Pagamento (opcional)</div>
+            <select class="fsel" style="margin-bottom:10px"><option>PIX</option><option>Dinheiro</option><option>Cartão de Débito</option><option>Cartão de Crédito</option><option>A combinar</option></select>
+            <textarea class="fta" placeholder="Notas internas..." style="min-height:52px"></textarea>
+          </div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap" class="np">
+            <button class="btn bs" onclick="gs(2)">← Revisar</button>
+            <button class="btn" style="background:#6b7280;color:#fff" onclick="window.print()">🖨 PDF</button>
+            <button class="btn bp" style="flex:1;justify-content:center;min-width:140px" onclick="om('suc')">✅ Criar — <span id="bbt">R$ 0</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- Modal: WhatsApp -->
+<div class="mo" id="notif">
+  <div class="md">
+    <div style="text-align:center;margin-bottom:16px"><div style="font-size:36px;margin-bottom:8px">📱</div><div style="font-size:16px;font-weight:800;color:var(--b)">Notificar via WhatsApp</div><div style="font-size:12px;color:var(--g5);margin-top:4px">Avise o funcionário sobre as devoluções de hoje</div></div>
+    <div style="background:#f8fafc;border-radius:9px;padding:12px;margin-bottom:14px;font-size:12px;line-height:1.6" id="nmsg"></div>
+    <div style="margin-bottom:14px"><label class="fl" style="display:block;margin-bottom:5px">Funcionário</label><select class="fsel"><option>🧑 Pedro Alves — Motorista</option><option>🧑 Lucas Souza — Entregador</option><option>🧑 Ana Lima — Coordenação</option></select></div>
+    <div style="display:flex;gap:9px"><button class="btn bs" style="flex:1;justify-content:center" onclick="cm('notif')">Cancelar</button><button class="btn" style="flex:1;justify-content:center;background:#25d366;color:#fff" onclick="cm('notif')">Enviar WhatsApp ✓</button></div>
+  </div>
+</div>
+
+<!-- Modal: Sucesso -->
+<div class="mo" id="suc">
+  <div class="md" style="text-align:center">
+    <div style="font-size:46px;margin-bottom:14px">🎉</div>
+    <div style="font-size:19px;font-weight:800;color:var(--b);margin-bottom:6px">Pedido criado!</div>
+    <div style="font-size:13px;color:var(--g5);margin-bottom:5px">Pedido #2847</div>
+    <div style="font-size:22px;font-weight:800;color:#16a34a;margin-bottom:18px" id="sv">R$ 0</div>
+    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;padding:11px;margin-bottom:18px;font-size:12px;color:#166534">📱 Resumo enviado via WhatsApp para o cliente</div>
+    <div style="display:flex;gap:9px"><button class="btn bs" style="flex:1;justify-content:center" onclick="cm('suc');ss('e')">Ver Estoque</button><button class="btn bp" style="flex:1;justify-content:center" onclick="cm('suc');gs(1)">+ Novo Pedido</button></div>
+  </div>
+</div>
+
+<script>
+const cart={};let cs=1;
+let ptype='dia',pqty=1;
+const MN=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const ptMult={dia:1,mes:30,sem:180,ano:365};
+const ptLbl={dia:'Diária',mes:'Mês',sem:'Semestre',ano:'Ano'};
+const ptPlur={dia:'Diárias',mes:'Meses',sem:'Semestres',ano:'Anos'};
+
+function ss(n){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById('s'+n).classList.add('on');
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('on'));
+  document.getElementById('ni-'+n).classList.add('on');
+  closeSB();
+  if(n==='dash')charts();
+}
+function om(id){document.getElementById(id).classList.add('on')}
+function cm(id){document.getElementById(id).classList.remove('on')}
+document.querySelectorAll('.mo').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')}))
+
+function toggleSB(){
+  document.getElementById('sb').classList.toggle('open');
+  document.getElementById('ov').classList.toggle('on');
+}
+function closeSB(){
+  document.getElementById('sb').classList.remove('open');
+  document.getElementById('ov').classList.remove('on');
+}
+
+function fT(q){document.querySelectorAll('#eqb tr').forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase())?'':'none'})}
+function fS(b,st){b.parentNode.querySelectorAll('.fb').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('#eqb tr').forEach(r=>{r.style.display=!st?'':(st==='dev'?+r.dataset.d>0:st==='Alugado'?+r.dataset.r>0:r.dataset.s===st)?'':'none'})}
+
+function exportCSV(){
+  const h=['Equipamento','Total','Estoque','Alugados','Manutenção','Dev.Hoje','Status'],rows=[h];
+  document.querySelectorAll('#eqb tr').forEach(r=>{
+    const b=r.querySelector('b');if(!b)return;
+    const q=r.querySelectorAll('.qb');
+    rows.push([b.textContent,q[0]?.textContent?.trim()||'',q[1]?.textContent?.trim()||'',q[2]?.textContent?.trim()||'',q[3]?.textContent?.trim()||'',q[4]?.textContent?.trim()||'',r.dataset.s||''])
+  });
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,﻿'+encodeURIComponent(rows.map(r=>r.map(c=>'"'+c+'"').join(',')).join('\n'));
+  a.download='estoque-locjah-'+new Date().toISOString().slice(0,10)+'.csv';a.click()
+}
+
+function setPT(btn,t){
+  document.querySelectorAll('.pt').forEach(x=>x.classList.remove('on'));
+  btn.classList.add('on');ptype=t;ct()
+}
+function pq(d){
+  pqty=Math.max(1,pqty+d);
+  document.getElementById('pqn').textContent=pqty;
+  document.getElementById('ptlbl').textContent=pqty===1?ptLbl[ptype]:ptPlur[ptype];
+  ct()
+}
+
+function gd(){return ptMult[ptype]*pqty}
+
+function ct(){
+  const d=gd();
+  const lbl=pqty+' '+(pqty===1?ptLbl[ptype]:ptPlur[ptype]);
+  document.getElementById('dlbl').textContent=lbl;
+  document.getElementById('ptlbl').textContent=pqty===1?ptLbl[ptype]:ptPlur[ptype];
+  const dsEl=document.getElementById('ds');
+  if(dsEl&&dsEl.value){
+    const sd=new Date(dsEl.value);
+    const ed=new Date(sd.getTime()+d*864e5);
+    document.getElementById('dend').textContent='devolução '+ed.getUTCDate()+' '+MN[ed.getUTCMonth()]
+  }
+  let t=0;
+  Object.entries(cart).forEach(([n,i])=>{
+    const p=i.qty*i.price*d;t+=p;
+    const el=document.getElementById('p-'+n);if(el)el.textContent='R$ '+p
+  });
+  ['csub','ctv','bbt'].forEach(id=>document.getElementById(id).textContent='R$ '+t);
+  if(Object.keys(cart).length)document.getElementById('ctot').style.display='block'
+}
+
+function ae(name,icon,price){
+  document.getElementById('edd').style.display='none';
+  if(cart[name]){cart[name].qty++;document.getElementById('q-'+name).textContent=cart[name].qty;ct();return}
+  cart[name]={qty:1,price,icon};
+  const d=gd(),c=document.getElementById('cart');
+  document.getElementById('cemp').style.display='none';
+  const el=document.createElement('div');el.className='ci';el.id='c-'+name;
+  el.innerHTML='<span style="font-size:20px">'+icon+'</span><div style="flex:1"><div style="font-size:12px;font-weight:600">'+name+'</div><div style="font-size:11px;color:var(--g5)">R$ '+price+' base</div></div><div class="qctl"><button class="qbt" onclick="cq(\''+name+'\',-1)">−</button><span class="qn" id="q-'+name+'">1</span><button class="qbt" onclick="cq(\''+name+'\',1)">+</button></div><div style="font-size:12px;font-weight:700;color:var(--b);min-width:60px;text-align:right" id="p-'+name+'">R$ '+price*d+'</div><button style="background:none;border:none;cursor:pointer;color:#ef4444;padding:3px 6px;font-size:15px" onclick="re(\''+name+'\')">✕</button>';
+  c.appendChild(el);document.getElementById('ctot').style.display='block';ct()
+}
+function cq(n,d){if(!cart[n])return;cart[n].qty=Math.max(1,cart[n].qty+d);document.getElementById('q-'+n).textContent=cart[n].qty;ct()}
+function re(n){delete cart[n];const el=document.getElementById('c-'+n);if(el)el.remove();if(!Object.keys(cart).length){document.getElementById('cemp').style.display='block';document.getElementById('ctot').style.display='none'}ct()}
+
+function gs(n){document.getElementById('p'+cs).style.display='none';cs=n;document.getElementById('p'+cs).style.display='block';uw();if(n===3)fr()}
+function uw(){
+  for(let i=1;i<=3;i++){
+    const el=document.getElementById('st'+i);
+    el.classList.remove('on','dn');
+    if(i<=cs)el.classList.add(i<cs?'dn':'on');
+    if(i<3)document.getElementById('ln'+i).classList.toggle('dn',i<cs)
+  }
+}
+
+function fr(){
+  const nm=document.getElementById('cn')?.value||'Carlos Eduardo da Silva',
+        ph=document.getElementById('cp')?.value||'—';
+  document.getElementById('rn').textContent=nm;
+  document.getElementById('rav').textContent=nm.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('rp').textContent='📱 '+ph;
+  const d=gd();
+  const lbl=pqty+' '+(pqty===1?ptLbl[ptype]:ptPlur[ptype]);
+  document.getElementById('rperiod').textContent=lbl;
+  const dsEl=document.getElementById('ds');
+  if(dsEl&&dsEl.value){
+    const sd=new Date(dsEl.value);
+    document.getElementById('rstart').textContent='a partir de '+sd.getUTCDate()+' '+MN[sd.getUTCMonth()]
+  }
+  let t=0,rl='',rs='';
+  Object.entries(cart).forEach(([n,i])=>{
+    const p=i.qty*i.price*d;t+=p;
+    rl+='<div class="sr2"><span>'+n+' ×'+i.qty+'</span><span style="font-weight:600">R$ '+p+'</span></div>';
+    rs+='<div class="ci"><span style="font-size:18px">'+i.icon+'</span><div style="flex:1;font-size:12px"><div style="font-weight:600">'+n+' ×'+i.qty+'</div><div style="color:var(--g5)">'+lbl+'</div></div><div style="font-weight:700;color:var(--b)">R$ '+p+'</div></div>'
+  });
+  document.getElementById('rlin').innerHTML=rl||'';
+  document.getElementById('rsum').innerHTML=rs||'<div style="color:var(--g5)">Nenhum equipamento</div>';
+  ['rtot','bbt','sv'].forEach(id=>document.getElementById(id).textContent='R$ '+t)
+}
+
+document.addEventListener('click',e=>{
+  const ew=document.querySelector('.ew');
+  if(ew&&!ew.contains(e.target)){const edd=document.getElementById('edd');if(edd)edd.style.display='none'}
+})
+
+// ═══ DADOS FICTÍCIOS — única fonte de todas as telas. Dias são relativos a hoje (0). ═══
+const EQ=[['Betoneira S-200','🏗️','Construção',12,1,95],['Andaime Tubular 1,5m','🪜','Construção',24,0,30],['Roçadeira a Gasolina','🌿','Jardinagem',8,1,55],['Compactador de Solo','🏋️','Terraplanagem',5,1,140],['Gerador 5kVA','💡','Energia',6,0,120],['Lavadora Alta Pressão','🚿','Limpeza',8,1,45],['Martelete Rompedor','🔨','Ferramentas',9,1,80],['Escora Metálica','🧱','Construção',20,0,12],['Esmerilhadeira','⚙️','Ferramentas',8,0,35],['Placa Vibratória','🚜','Terraplanagem',4,0,110],['Cortador de Grama','🌱','Jardinagem',5,0,50],['Bomba Submersível','💧','Energia',5,1,70]].map(a=>({n:a[0],ic:a[1],cat:a[2],tot:a[3],man:a[4],pr:a[5]}));
+const CL=[['Construtora Horizonte',15000],['Reforma Fácil Ltda',6000],['Carlos Eduardo da Silva',2500],['Verde Vivo Jardins',4000],['Engenharia Prado',20000],['Condomínio Aurora',5000],['Marcos Teixeira',1500],['Pavimenta Sul',12000]].map(a=>({n:a[0],lim:a[1]}));
+// [equipamento, qtd, início, devolução, cliente]; início < 0 = já entregue
+const CT=[[0,3,-7,0,0],[0,2,-3,4,1],[0,3,-10,11,4],[1,4,-14,0,0],[1,6,-9,6,4],[1,5,-20,13,7],[2,2,-5,2,3],[2,1,-2,9,5],[3,2,-4,3,7],[3,2,-6,12,4],[4,2,-3,1,5],[4,1,-8,8,0],[4,1,-10,20,4],[5,2,-2,5,5],[5,1,-6,-2,6],[6,3,-5,2,1],[6,1,-3,7,0],[6,1,-5,-1,2],[7,10,-20,10,4],[7,4,-11,3,1],[8,2,-1,6,2],[8,2,-6,14,7],[9,2,-4,4,7],[10,1,-1,2,3],[11,1,-2,5,0],[11,1,-12,18,4],
+[0,2,1,8,1],[0,3,5,12,0],[1,6,2,16,4],[1,4,8,22,0],[2,2,3,10,3],[3,1,1,6,1],[4,2,4,18,7],[4,1,10,14,5],[5,2,2,5,5],[6,2,6,9,2],[7,6,0,30,4],[7,4,11,25,0],[8,3,0,7,1],[9,2,7,13,7],[10,2,9,16,3],[11,1,12,20,4]].map((a,i)=>({e:a[0],q:a[1],s:a[2],d:a[3],c:a[4],id:2801+i}));
+// [cliente, pedido, vencimento, valor]
+const RC=[[6,2815,-38,680],[2,2818,-12,940],[1,2802,-4,1850],[1,2816,-2,720],[0,2801,0,3200],[5,2811,3,1440],[3,2807,5,880],[4,2805,6,5400],[7,2809,9,2600],[0,2812,12,1900],[4,2803,18,4300],[7,2806,24,3100]].map(a=>({c:a[0],p:a[1],v:a[2],val:a[3]}));
+const $=id=>document.getElementById(id),T0=new Date();T0.setHours(12,0,0,0);
+const dd=o=>{const d=new Date(T0);d.setDate(d.getDate()+o);return d};
+const fd=o=>{const d=dd(o);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
+const wd=o=>['dom','seg','ter','qua','qui','sex','sáb'][dd(o).getDay()];
+const when=o=>o===0?'Hoje':o===1?'Amanhã':fd(o);
+const brl=v=>'R$ '+v.toLocaleString('pt-BR');
+const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+const un=n=>n+(n===1?' unidade':' unidades');
+const rented=i=>sum(CT.filter(c=>c.e===i&&c.s<0),c=>c.q);
+const free=i=>EQ[i].tot-EQ[i].man-rented(i);
+// livres no fim do dia d: atrasados continuam fora até a devolução
+const freeAt=(i,d)=>EQ[i].tot-EQ[i].man-sum(CT.filter(c=>c.e===i&&c.s<=d&&(c.d>d||c.d<0)),c=>c.q);
+const devs=n=>CT.filter(c=>c.d>=0&&c.d<n).sort((a,b)=>a.d-b.d);
+const locs=n=>CT.filter(c=>c.s>=0&&c.s<n).sort((a,b)=>a.s-b.s);
+const late=()=>CT.filter(c=>c.d<0);
+const shorts=n=>EQ.map((e,i)=>{const ds=[...Array(n).keys()].filter(d=>freeAt(i,d)<0);return ds.length?{e,ds,k:Math.max(...ds.map(d=>-freeAt(i,d)))}:null}).filter(Boolean);
+const kpi=(ic,l,v,s,col)=>'<div class="kc"><div style="font-size:18px;margin-bottom:5px">'+ic+'</div><div class="kl">'+l+'</div><div class="kv"'+(col?' style="color:'+col+'"':'')+'>'+v+'</div><div class="ks">'+s+'</div></div>';
+const tbl=(h,r)=>'<details class="tv"><summary>Ver como tabela</summary><div class="tscroll"><table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+r.map(x=>'<tr>'+x.map(y=>'<td>'+y+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details>';
+let N=7,AG='all';
+
+function dash(){
+  const tot=sum(EQ,e=>e.tot),man=sum(EQ,e=>e.man),loc=sum(EQ,(e)=>rented(EQ.indexOf(e))),dis=tot-man-loc;
+  const pc=v=>Math.round(v/tot*100)+'%';
+  $('dk').innerHTML=kpi('🏗️','Total de equipamentos',tot,EQ.length+' tipos')+kpi('🔄','Locados',loc,pc(loc)+' do estoque','#b45309')+kpi('✅','Disponíveis',dis,pc(dis)+' do estoque','#15803d')+kpi('🔧','Em manutenção',man,pc(man)+' do estoque');
+  const card=(t,col,f,tab)=>'<button class="kc kn" onclick="goAg(\''+tab+'\')"><h3><i class="sw" style="background:'+col+'"></i>'+t+'</h3><div class="kp2">'+[7,15].map(n=>{const a=f(n);return '<div><div class="kl">Próximos '+n+' dias</div><div class="kv">'+sum(a,c=>c.q)+'</div><div class="ks">unidades em '+a.length+' pedidos · até '+fd(n-1)+'</div></div>'}).join('')+'</div><div class="ks" style="margin-top:10px">'+(tab==='dev'?'Inclui a devolução de reservas que ainda vão sair.':'Reservas já confirmadas, incluindo as de hoje.')+'</div></button>';
+  $('dp').innerHTML=card('Devoluções previstas','var(--c-dev)',devs,'dev')+card('Próximas locações','var(--c-loc)',locs,'loc');
+  const L=late(),S=shorts(15);
+  $('dw').innerHTML=(L.length?'<div class="ab"><div style="font-size:12px;color:#991b1b"><b>⏰ '+un(sum(L,c=>c.q))+' com devolução atrasada</b><br>'+L.map(c=>EQ[c.e].n+' × '+c.q+' ('+CL[c.c].n+', '+(-c.d)+(c.d===-1?' dia)':' dias)')).join(' · ')+'</div><button class="btn bs sm" onclick="goAg(\'late\')">Ver atrasadas</button></div>':'')+(S.length?'<div class="warn"><b>⚠ Risco de falta nos próximos 15 dias</b><br>'+S.map(s=>s.e.n+': falta '+un(s.k)+' de '+fd(s.ds[0])+' a '+fd(s.ds[s.ds.length-1])).join('<br>')+'</div>':'');
+  const P=[['Locados',loc,'var(--c-loc)','#1a1a2e'],['Disponíveis',dis,'var(--c-dis)','#1a1a2e'],['Manutenção',man,'var(--c-man)','#fff']];
+  $('cseg').innerHTML='<div class="lg">'+P.map(p=>'<span><i class="sw" style="background:'+p[2]+'"></i>'+p[0]+'</span>').join('')+'</div><div class="seg">'+P.map(p=>'<div tabindex="0" data-tip="'+p[0]+'\n'+p[1]+' unidades · '+pc(p[1])+'" aria-label="'+p[0]+': '+p[1]+' unidades, '+pc(p[1])+'" style="flex:'+p[1]+' 0 0;background:'+p[2]+';color:'+p[3]+'">'+(p[1]/tot>.1?pc(p[1]):'')+'</div>').join('')+'</div>'+tbl(['Situação','Unidades','% do estoque'],P.map(p=>[p[0],p[1],pc(p[1])]));
+  const cats=[...new Set(EQ.map(e=>e.cat))].map(c=>{let t=0,r=0;EQ.forEach((e,i)=>{if(e.cat===c){t+=e.tot;r+=rented(i)}});return{c,t,r,p:Math.round(r/t*100)}}).sort((a,b)=>b.p-a.p);
+  $('cocc').innerHTML=cats.map(x=>'<div class="hbr" tabindex="0" data-tip="'+x.c+'\n'+x.r+' de '+x.t+' unidades locadas"><span>'+x.c+'</span><div><i style="width:'+x.p+'%;background:var(--c-loc)"></i></div><b>'+x.p+'%</b></div>').join('')+tbl(['Categoria','Total','Locados','Ocupação'],cats.map(x=>[x.c,x.t,x.r,x.p+'%']));
+}
+
+function ticks(m){const st=[1,2,5,10,20,50,100].find(s=>m/s<=5)||200,a=[];for(let v=0;v<m+st;v+=st)a.push(v);return a}
+function frame(el,max){
+  const W=Math.max(260,el.clientWidth||600),H=230,l=30,r=14,t=18,b=34,tk=ticks(max),top=tk[tk.length-1];
+  const y=v=>H-b-v/top*(H-t-b),bw=(W-l-r)/N;
+  let g=tk.map(v=>'<line x1="'+l+'" x2="'+(W-r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e2e8f0"/><text x="'+(l-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>').join('');
+  const ev=Math.ceil(38/bw);
+  for(let d=0;d<N;d+=ev)g+='<text x="'+(l+bw*(d+.5))+'" y="'+(H-b+15)+'" text-anchor="middle">'+(d===0?'Hoje':fd(d))+'</text><text x="'+(l+bw*(d+.5))+'" y="'+(H-b+28)+'" text-anchor="middle">'+wd(d)+'</text>';
+  return{W,H,l,t,b,y,bw,g};
+}
+const hit=(f,d,tip)=>'<rect class="hit" tabindex="0" x="'+(f.l+f.bw*d)+'" y="'+f.t+'" width="'+f.bw+'" height="'+(f.H-f.t-f.b)+'" data-tip="'+tip+'" aria-label="'+tip.replace(/\n/g,', ')+'"/>';
+const svg=(f,x,label)=>'<svg role="group" aria-label="'+label+'" viewBox="0 0 '+f.W+' '+f.H+'" height="'+f.H+'">'+x+'</svg>';
+function charts(){
+  document.querySelectorAll('.rg').forEach(b=>b.classList.toggle('on',+b.dataset.n===N));
+  document.querySelectorAll('.rgl').forEach(x=>x.textContent='de '+fd(0)+' a '+fd(N-1)+', incluindo hoje');
+  const D=[...Array(N).keys()].map(d=>({d,v:sum(CT.filter(c=>c.d===d),c=>c.q),o:sum(CT.filter(c=>c.s===d),c=>c.q),a:sum(EQ.map((e,i)=>Math.max(0,freeAt(i,d))),x=>x)}));
+  let f=frame($('cbar'),Math.max(1,...D.map(x=>Math.max(x.v,x.o)))),w=Math.min(20,(f.bw-8)/2),x='';
+  const bar=(X,v,c)=>{if(!v)return'';const y=f.y(v),k=Math.min(4,w/2),h=f.y(0);return '<path fill="'+c+'" d="M'+X+' '+h+'V'+(y+k)+'q0 -'+k+' '+k+' -'+k+'H'+(X+w-k)+'q'+k+' 0 '+k+' '+k+'V'+h+'z"/>'};
+  D.forEach(p=>{const m=f.l+f.bw*(p.d+.5);x+=bar(m-w-1,p.v,'var(--c-dev)')+bar(m+1,p.o,'var(--c-loc)')});
+  D.forEach(p=>x+=hit(f,p.d,when(p.d)+'\n'+p.v+' devoluções\n'+p.o+' locações'));
+  $('cbar').innerHTML='<div class="lg"><span><i class="sw" style="background:var(--c-dev)"></i>Devoluções (entram)</span><span><i class="sw" style="background:var(--c-loc)"></i>Locações (saem)</span></div>'+svg(f,f.g+x,'Devoluções e locações por dia')+tbl(['Dia','Devoluções','Locações'],D.map(p=>[when(p.d),p.v,p.o]));
+  f=frame($('clin'),Math.max(...D.map(p=>p.a)));
+  const px=p=>f.l+f.bw*(p.d+.5),pts=D.map(p=>px(p)+' '+f.y(p.a)).join('L'),z=D[N-1];
+  x='<path d="M'+pts+'L'+px(z)+' '+f.y(0)+'L'+px(D[0])+' '+f.y(0)+'z" fill="var(--c-dis)" opacity=".1"/><path d="M'+pts+'" fill="none" stroke="var(--c-dis)" stroke-width="2" stroke-linejoin="round"/>';
+  [D[0],z].forEach(p=>x+='<circle cx="'+px(p)+'" cy="'+f.y(p.a)+'" r="4" fill="var(--c-dis)" stroke="#fff" stroke-width="2"/><text class="v" text-anchor="middle" x="'+px(p)+'" y="'+(f.y(p.a)-9)+'">'+p.a+'</text>');
+  D.forEach(p=>x+=hit(f,p.d,when(p.d)+'\n'+p.a+' disponíveis'));
+  $('clin').innerHTML=svg(f,f.g+x,'Disponibilidade prevista por dia')+tbl(['Dia','Disponíveis'],D.map(p=>[when(p.d),p.a]));
+  const list=(a,k,tab)=>a.slice(0,6).map(c=>'<div class="li2"><div class="dt">'+when(c[k])+'</div><div style="flex:1"><b>'+EQ[c.e].ic+' '+EQ[c.e].n+' × '+c.q+'</b><small>'+CL[c.c].n+' · #'+c.id+'</small></div></div>').join('')+(a.length>6?'<button class="gh" onclick="goAg(\''+tab+'\')">Ver todos os '+a.length+' pedidos →</button>':'');
+  $('ldev').innerHTML=list(devs(N),'d','dev');$('lloc').innerHTML=list(locs(N),'s','loc');
+}
+
+function agenda(){
+  const ds=[...Array(N).keys()],st=r=>r<=0?['#eef2f7','#334155']:r<.34?['#d1fae5','#064e3b']:r<.67?['#86dfba','#064e3b']:['#34b98a','#052e22'];
+  $('heat').innerHTML='<thead><tr><th>Equipamento</th>'+ds.map(d=>'<th>'+(d?fd(d):'Hoje')+'</th>').join('')+'</tr></thead><tbody>'+EQ.map((e,i)=>'<tr><td>'+e.ic+' '+e.n+'</td>'+ds.map(d=>{const v=freeAt(i,d),s=v<0?['#dc2626','#fff']:st(v/e.tot);return '<td><span style="background:'+s[0]+';color:'+s[1]+'">'+(v<0?'⚠ '+v:v)+'</span></td>'}).join('')+'</tr>').join('')+'</tbody>';
+  document.querySelectorAll('.ag').forEach(b=>b.classList.toggle('on',b.dataset.t===AG));
+  let m=[];
+  if(AG!=='loc')m=m.concat(late().map(c=>({c,o:c.d,t:'late'})));
+  if(AG==='late')m=m.filter(x=>x.t==='late');
+  if(AG==='all'||AG==='dev')m=m.concat(devs(N).map(c=>({c,o:c.d,t:'dev'})));
+  if(AG==='dev')m=m.filter(x=>x.t==='dev');
+  if(AG==='all'||AG==='loc')m=m.concat(locs(N).map(c=>({c,o:c.s,t:'loc'})));
+  const bd={late:['rd','⏰ Atrasada'],dev:['','↩ Devolução'],loc:['or','↗ Locação']};
+  $('agb').innerHTML=m.sort((a,b)=>a.o-b.o).map(x=>'<tr><td><b>'+when(x.o)+'</b></td><td><span class="bd '+bd[x.t][0]+'"'+(x.t==='dev'?' style="background:#e0e9ff;color:#1e40af"':'')+'>'+bd[x.t][1]+'</span></td><td>'+EQ[x.c.e].ic+' '+EQ[x.c.e].n+' × '+x.c.q+'</td><td>'+CL[x.c.c].n+'</td><td>#'+x.c.id+'</td></tr>').join('');
+}
+function setN(n){N=n;charts();agenda()}
+function setAg(t){AG=t;agenda()}
+function goAg(t){AG=t;ss('age');agenda()}
+
+function estoque(){
+  const dt=devs(1),q=sum(dt,c=>c.q),man=sum(EQ,e=>e.man),loc=sum(EQ.map((e,i)=>rented(i)),x=>x),tot=sum(EQ,e=>e.tot);
+  $('eal').hidden=!q;
+  $('eat').textContent=un(q)+' para devolução hoje';
+  $('eas').textContent=dt.map(c=>EQ[c.e].n+' × '+c.q).join(', ')+' — até as 18h';
+  $('ekg').innerHTML=kpi('🏗️','Total',tot,EQ.length+' tipos')+kpi('✅','Em estoque',tot-man-loc,'disponíveis','#15803d')+kpi('🔄','Alugados',loc,'+ '+man+' em manutenção','#b45309')+kpi('📅','Dev. hoje',q,'até as 18h','#dc2626');
+  const qb=(v,b,c)=>'<td><div class="qb" style="background:'+b+';color:'+c+'">'+v+'</div></td>';
+  $('eqb').innerHTML=EQ.map((e,i)=>{const f=free(i),r=rented(i),h=sum(dt.filter(c=>c.e===i),c=>c.q),s=f>0?'Disponível':'Sem Estoque';return '<tr data-s="'+s+'" data-r="'+r+'" data-d="'+h+'"><td><div class="ec"><div class="et">'+e.ic+'</div><div><b style="font-size:13px">'+e.n+'</b><div style="font-size:11px;color:var(--g5)">'+e.cat+'</div></div></div></td>'+qb(e.tot,'var(--bl)','var(--b)')+qb(f,'#dcfce7','#15803d')+qb(r,'#fff7ed','#c2410c')+qb(e.man,'#f1f5f9','#334155')+qb(h,'#fef2f2','#dc2626')+'<td style="text-align:center"><span class="bd '+(f>0?'gn':'rd')+'">'+s+'</span></td><td class="np">'+(h?'<button class="bw sm" aria-label="Notificar" onclick="om(\'notif\')">📱</button>':'')+'</td></tr>'}).join('');
+  $('epg').textContent='Exibindo '+EQ.length+' tipos · '+tot+' unidades';
+  $('nmsg').innerHTML='Olá! 👋 Precisamos retirar hoje:<br><br>'+dt.map(c=>'• <b>'+EQ[c.e].n+' × '+c.q+'</b> — '+CL[c.c].n).join('<br>')+'<br><br>Prazo: 18h de hoje. Obrigado!';
+  $('edd').innerHTML=EQ.map((e,i)=>free(i)>0?'<div class="eopt" onclick="ae(\''+e.n+'\',\''+e.ic+'\','+e.pr+')"><span style="font-size:20px">'+e.ic+'</span><div><div style="font-size:12px;font-weight:600">'+e.n+'</div><div style="font-size:11px;color:var(--g5)">R$ '+e.pr+' base · '+free(i)+' disp.</div></div></div>':'').join('');
+  const d=T0;$('ds').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');ct();
+}
+
+function clientes(){
+  const R=CL.map((c,i)=>{const o=RC.filter(r=>r.c===i),ab=sum(o,r=>r.val),lt=Math.max(0,...o.map(r=>-r.v)),u=Math.round(ab/c.lim*100);return{...c,ab,u,k:CT.filter(x=>x.c===i).length,s:lt>30?['rd','Bloqueado']:(lt>0||u>80)?['or','Atenção']:['gn','Liberado']}});
+  const n=s=>R.filter(r=>r.s[1]===s).length;
+  $('ck').innerHTML=kpi('👥','Clientes',R.length,'na carteira')+kpi('✅','Liberados',n('Liberado'),'em dia','#15803d')+kpi('⚠️','Atenção',n('Atenção'),'atraso ou limite acima de 80%','#b45309')+kpi('⛔','Bloqueados',n('Bloqueado'),'atraso acima de 30 dias','#dc2626');
+  $('clb').innerHTML=R.map(r=>'<tr><td><b>'+r.n+'</b></td><td>'+r.k+'</td><td>'+brl(r.lim)+'</td><td>'+brl(r.ab)+'</td><td><div style="display:flex;align-items:center;gap:8px"><div style="width:80px;height:8px;border-radius:4px;background:#dbe5fb"><div style="width:'+Math.min(100,r.u)+'%;height:8px;border-radius:4px;background:var(--c-dev)"></div></div>'+r.u+'%</div></td><td><span class="bd '+r.s[0]+'">'+r.s[1]+'</span></td></tr>').join('');
+}
+function filtCli(q){document.querySelectorAll('#clb tr').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q.toLowerCase())?'':'none')}
+
+function recebiveis(){
+  const ab=sum(RC,r=>r.val),vc=sum(RC.filter(r=>r.v<0),r=>r.val),val=(a,b)=>sum(RC.filter(r=>r.v>=a&&r.v<=b),r=>r.val);
+  $('rk').innerHTML=kpi('💰','Em aberto',brl(ab),RC.length+' cobranças')+kpi('📅','Vence em 7 dias',brl(val(0,6)),'até '+fd(6))+kpi('⏰','Vencido',brl(vc),RC.filter(r=>r.v<0).length+' cobranças','#dc2626')+kpi('📉','Parcela vencida',Math.round(vc/ab*100)+'%','do valor em aberto');
+  const B=[['Vencido +30 dias',val(-999,-31),1],['Vencido até 30 dias',val(-30,-1),1],['Vence em 0–6 dias',val(0,6)],['Vence em 7–14 dias',val(7,14)],['Vence em 15+ dias',val(15,999)]],m=Math.max(...B.map(b=>b[1]));
+  $('cage').innerHTML=B.map(b=>'<div class="hbr" style="grid-template-columns:130px 1fr 80px" tabindex="0" data-tip="'+b[0]+'\n'+brl(b[1])+'"><span>'+b[0]+'</span><div><i style="width:'+b[1]/m*100+'%;background:'+(b[2]?'#dc2626':'var(--c-dev)')+'"></i></div><b>'+brl(b[1])+'</b></div>').join('');
+  $('rcb').innerHTML=RC.map(r=>'<tr><td><b>'+CL[r.c].n+'</b></td><td>#'+r.p+'</td><td>'+when(r.v)+'</td><td>'+brl(r.val)+'</td><td><span class="bd '+(r.v<0?'rd':'gn')+'">'+(r.v<0?'Vencido há '+(-r.v)+' d':'A vencer')+'</span></td></tr>').join('');
+}
+
+const tip=document.createElement('div');tip.className='tip';document.body.appendChild(tip);
+function showTip(t,x,y){tip.textContent=t;tip.style.display='block';const b=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(x+14,innerWidth-b.width-8))+'px';tip.style.top=Math.max(8,y-b.height-12)+'px'}
+document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-tip]');t?showTip(t.dataset.tip,e.clientX,e.clientY):tip.style.display='none'});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');if(t){const b=t.getBoundingClientRect();showTip(t.dataset.tip,b.left+b.width/2,b.top+20)}});
+document.addEventListener('focusout',()=>tip.style.display='none');
+let rzt;addEventListener('resize',()=>{clearTimeout(rzt);rzt=setTimeout(()=>{if($('sdash').classList.contains('on'))charts()},120)});
+dash();charts();agenda();estoque();clientes();recebiveis();
+</script>
+</body></html>
